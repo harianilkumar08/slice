@@ -2,7 +2,7 @@
  * Local-first app store (localStorage). Supabase, when configured, mirrors writes
  * via ./sync so the demo never depends on a backend.
  */
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { seedProfiles, seedSlices } from "./seed";
 import type { ChatMessage, GameRecord, GameType, LearnedFact, Match, Profile, Slice } from "./types";
 import { sync } from "./sync";
@@ -103,8 +103,22 @@ if (typeof window !== "undefined") {
   });
 }
 
+function shallowEq(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+  return false;
+}
+
+/** Subscribe to a slice of state. Array results are shallow-compared so derived lists stay referentially stable. */
 export function useStore<T>(sel: (s: AppState) => T): T {
-  return useSyncExternalStore(subscribe, () => sel(state), () => sel(state));
+  const last = useRef<T | undefined>(undefined);
+  const get = () => {
+    const v = sel(state);
+    if (last.current !== undefined && shallowEq(last.current, v)) return last.current;
+    last.current = v;
+    return v;
+  };
+  return useSyncExternalStore(subscribe, get, get);
 }
 
 // ---------- derived helpers ----------

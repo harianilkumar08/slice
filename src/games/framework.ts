@@ -3,7 +3,7 @@
  * Host-authoritative: the host (or the solo player with a bot partner) applies every
  * action and broadcasts the full state; a guest only sends intents.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createTransport, type Transport, type WireMsg } from "../lib/transport";
 
 export type PlayerIdx = 0 | 1;
@@ -184,19 +184,23 @@ export function useGameSession<G, A>(
     return () => clearInterval(id);
   }, [mode, apply]);
 
-  return {
-    session,
-    me,
-    mode,
-    connected,
-    transportKind: transport.current?.kind,
-    dispatch: (a) => apply({ by: me, game: a }),
-    botDispatch: (a) => apply({ by: 1, game: a }),
-    chat: (text, by = me) => apply({ by, meta: { type: "chat", text } }),
-    system: (text) => apply({ by: me, meta: { type: "system", text } }),
-    end: (reason) => apply({ by: me, meta: { type: "end", reason } }),
-    rate: (value, by = me) => apply({ by, meta: { type: "rate", value } }),
-  };
+  const kind = transport.current?.kind;
+  return useMemo(
+    () => ({
+      session,
+      me,
+      mode,
+      connected,
+      transportKind: kind,
+      dispatch: (a: A) => apply({ by: me, game: a }),
+      botDispatch: (a: A) => apply({ by: 1, game: a }),
+      chat: (text: string, by: PlayerIdx = me) => apply({ by, meta: { type: "chat", text } }),
+      system: (text: string) => apply({ by: me, meta: { type: "system", text } }),
+      end: (reason: Meta["endReason"]) => apply({ by: me, meta: { type: "end", reason } }),
+      rate: (value: number, by: PlayerIdx = me) => apply({ by, meta: { type: "rate", value } }),
+    }),
+    [session, me, mode, connected, kind, apply],
+  );
 }
 
 /** Small deterministic RNG for draws stored in game state. */

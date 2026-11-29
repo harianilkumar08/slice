@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-cream: #fff8f3;
+  --color-paper: #ffffff;
+  --color-ink: #2b2320;
+  --color-ink-soft: #6e625c;
+  --color-line: #f0e6df;
+  --color-slice: #ff7a59;
+  --color-slice-dark: #d9542f;
+  --color-slice-soft: #ffe8df;
+  --color-sage: #6c9a8b;
+  --color-sky: #5b7db1;
+  --radius-card: 22px;
+  --shadow-soft: 0 6px 24px -10px rgb(43 35 32 / 0.18), 0 2px 6px -2px rgb(43 35 32 / 0.06);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-[#f3ebe5] text-ink font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-slice);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+input[type="range"].bipolar {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  width: 100%;
+}
+input[type="range"].bipolar::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffd3c2, #ffe8df 50%, #ffd3c2);
+}
+input[type="range"].bipolar::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #ffe8df;
+}
+input[type="range"].bipolar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 99px;
+  background: var(--color-slice);
+  border: 4px solid white;
+  box-shadow: var(--shadow-soft);
+}
+input[type="range"].bipolar::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  background: var(--color-slice);
+  border: 4px solid white;
+}

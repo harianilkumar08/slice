@@ -59,7 +59,7 @@ export type SceneKind =
   | "beach"
   | "city";
 
-export function sceneSvg(kind: SceneKind, seed = kind): string {
+export function sceneSvg(kind: SceneKind, seed: string = kind): string {
   const r = rng(seed);
   const tint = ["#FFE1D3", "#DDEFE8", "#E3E8F7", "#FFF0CC", "#EFE3F6"][Math.floor(r() * 5)];
   const accent = SHIRT[Math.floor(r() * SHIRT.length)];
