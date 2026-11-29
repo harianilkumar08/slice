@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, Spinner } from "../../components/ui";
 import { botReply, guessFollowup, guessQuestion, moderate } from "../../lib/ai";
 import type { GameModule, GameViewProps } from "../types";
+import { GameChat } from "../GameChat";
 import { DEPTHS, DEPTH_LABEL, fallbackQuestion, guessDef, ROUNDS, type GAction, type GState } from "./logic";
 
 const strip = (s: string) => s.replace(/^\p{Extended_Pictographic}️?\s*/u, "");
@@ -62,7 +63,7 @@ function View({ api, session, isOwner, bot, partner, onFact }: GameViewProps<GSt
       // Bot is the guesser: it asks the follow-up out loud.
       const t = setTimeout(() => {
         api.botDispatch({ type: "asked" });
-        api.chat(g.current.followUp!.replace(/^Ask \w+ /i, "So, ").replace(/^So, (why|when|what|if)/i, (_m, w) => `${w[0].toUpperCase()}${w.slice(1)}`), 1);
+        api.chat(g.current.followUp!, 1);
       }, 1200);
       return () => clearTimeout(t);
     }
@@ -105,7 +106,7 @@ function View({ api, session, isOwner, bot, partner, onFact }: GameViewProps<GSt
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      <div className="flex items-center justify-between text-xs font-semibold">
+      <div className="flex flex-col gap-1.5 text-xs font-semibold">
         <div className="flex gap-1" aria-label={`Round ${g.round + 1} of ${ROUNDS}`}>
           {DEPTHS.map((d, i) => (
             <span key={d} className={`rounded-full px-2 py-1 ${i === g.round ? "bg-slice text-white" : i < g.round ? "bg-slice-soft text-slice-dark" : "bg-line text-ink-soft"}`}>
@@ -113,8 +114,8 @@ function View({ api, session, isOwner, bot, partner, onFact }: GameViewProps<GSt
             </span>
           ))}
         </div>
-        <span className="text-ink-soft" aria-label="Scores">
-          {names[me]} {g.scores[me]} · {names[them]} {g.scores[them]}
+        <span className="text-ink-soft" aria-label="Friendly points">
+          Friendly points · {names[me]} {g.scores[me]} · {names[them]} {g.scores[them]}
         </span>
       </div>
 
@@ -161,7 +162,9 @@ function View({ api, session, isOwner, bot, partner, onFact }: GameViewProps<GSt
                 {g.current.correct ? `🎉 ${names[them === g.current.answerer ? me : them]} knows them already!` : "Not quite — now you know!"}
               </motion.p>
               <div className="rounded-card bg-ink p-4 text-white">
-                <p className="text-xs font-semibold uppercase tracking-wide opacity-70">Follow-up</p>
+                <p className="text-xs font-semibold uppercase tracking-wide opacity-70">
+                  {answering ? `${names[them]}'s follow-up for you` : `Follow-up · ask ${names[g.current.answerer]}`}
+                </p>
                 {g.current.followUp ? <p className="mt-1 text-[15px] font-semibold">{g.current.followUp}</p> : <Spinner />}
                 {!answering && g.current.followUp && !g.current.asked && (
                   <Button className="mt-3 w-full" onClick={ask}>
@@ -215,6 +218,7 @@ function View({ api, session, isOwner, bot, partner, onFact }: GameViewProps<GSt
           )}
         </motion.div>
       </AnimatePresence>
+      <GameChat api={api} session={session} />
     </div>
   );
 }

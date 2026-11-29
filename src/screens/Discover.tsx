@@ -114,6 +114,9 @@ export default function Discover() {
   }, [me, s.profiles, s.likes, s.passes, s.blocks, s.matches]);
 
   const top = queue[0];
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [top?.profile.id]);
 
   const like = () => {
     if (!top) return;

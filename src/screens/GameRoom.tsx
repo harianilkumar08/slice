@@ -86,27 +86,30 @@ export function Room({ gameType, mode, room, myName, partnerName, me, partner, m
     return () => clearTimeout(t);
   }, [mode, session, api]);
 
-  // Save the finished game record.
+  // Save the finished game record as soon as it ends (quits don't unlock slices).
+  const rated = useRef(false);
   useEffect(() => {
-    if (!isOwner || !session?.meta.ended || !recordId.current || finished.current) return;
-    const r = session.meta.ratings;
-    if (r[0] === null || r[1] === null) return;
-    finished.current = true;
+    if (!isOwner || !session?.meta.ended || !recordId.current) return;
     const id = recordId.current;
-    const base = {
-      turns: session.meta.turns,
-      messages: session.meta.chat.filter((c) => c.by !== "system").length,
-      ratings: { [me?.id ?? "me"]: r[0], [partner?.id ?? "partner"]: r[1] },
-    };
-    const ks = mod.keepsake?.(session.game);
-    if (ks || gameType !== "story") actions.finishGame(id, { ...base, keepsake: ks });
-    else {
-      // Story ran out of time before the recap: still write one so there's a keepsake.
+    const stats = { turns: session.meta.turns, messages: session.meta.chat.filter((c) => c.by !== "system").length };
+    if (!finished.current) {
+      finished.current = true;
+      const completed = session.meta.endReason !== "quit";
+      const ks = mod.keepsake?.(session.game);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const g = session.game as any;
-      const lines = (g.lines ?? []).map((l: { by: PlayerIdx; text: string }) => ({ by: session.meta.names[l.by], text: l.text }));
-      if (!lines.length) actions.finishGame(id, base);
-      else void storyRecap(g.scenario ?? "", lines).then((rc) => actions.finishGame(id, { ...base, keepsake: { title: rc.title, recap: rc.recap, lines: lines.map((l: { text: string }) => l.text) } }));
+      if (ks || gameType !== "story" || !g.lines?.length) actions.finishGame(id, { ...stats, keepsake: ks }, completed);
+      else {
+        // Story ran out of time before the recap: still write one so there's a keepsake.
+        const lines = g.lines.map((l: { by: PlayerIdx; text: string }) => ({ by: session.meta.names[l.by], text: l.text }));
+        actions.finishGame(id, stats, completed);
+        void storyRecap(g.scenario ?? "", lines).then((rc) => actions.updateGame(id, { keepsake: { title: rc.title, recap: rc.recap, lines: lines.map((l: { text: string }) => l.text) } }));
+      }
+    }
+    const r = session.meta.ratings;
+    if (!rated.current && r[0] !== null && r[1] !== null) {
+      rated.current = true;
+      actions.updateGame(id, { ...stats, ratings: { [me?.id ?? "me"]: r[0], [partner?.id ?? "partner"]: r[1] } });
     }
   }, [isOwner, session, me, partner, mod, gameType]);
 

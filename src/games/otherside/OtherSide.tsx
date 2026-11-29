@@ -14,7 +14,7 @@ const CHAR: Record<Char, { emoji: string; name: string; color: string; ability: 
 
 const QUICK = ["Stand on a switch", "Hold that switch!", "Go through now!", "Head to the exit", "Wait there", "What do you see?"];
 
-const TERRAIN_BG: Record<string, string> = { "#": "#4a3f3a", ".": "#fbf3ec", "~": "#9cc5e8", "^": "#f6a07a", E: "#d8efd9" };
+const TERRAIN_BG: Record<string, string> = { "#": "#8c7b70", ".": "#fbf3ec", "~": "#9cc5e8", "^": "#f6a07a", E: "#d8efd9" };
 
 function View({ api, session, bot }: GameViewProps<OSState, OSAction>) {
   const g = session.game;
@@ -99,7 +99,11 @@ function View({ api, session, bot }: GameViewProps<OSState, OSAction>) {
   }
 
   const cell = `calc((100% - ${p.w - 1}px) / ${p.w})`;
-  const recent = session.meta.chat.slice(-3);
+  const recent = session.meta.chat.slice(-6);
+  const chatEnd = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chatEnd.current?.scrollIntoView({ block: "nearest" });
+  }, [recent.length, session.meta.chat.length]);
 
   return (
     <div className="flex flex-1 flex-col gap-2">
@@ -143,7 +147,7 @@ function View({ api, session, bot }: GameViewProps<OSState, OSAction>) {
       <div
         role="grid"
         aria-label="Puzzle map"
-        className="relative grid gap-px overflow-hidden rounded-2xl bg-[#4a3f3a] p-px"
+        className="relative grid gap-px overflow-hidden rounded-2xl bg-[#e9ddd3] p-px"
         style={{ gridTemplateColumns: `repeat(${p.w}, ${cell})` }}
       >
         {p.terrain.flatMap((row, y) =>
@@ -204,15 +208,16 @@ function View({ api, session, bot }: GameViewProps<OSState, OSAction>) {
           <DPad dir="down" label="↓" onMove={(d) => api.dispatch({ type: "move", dir: d })} />
           <DPad dir="right" label="→" onMove={(d) => api.dispatch({ type: "move", dir: d })} />
         </div>
-        <div className="min-w-0 flex-1" aria-live="polite">
+        <div className="max-h-[152px] min-w-0 flex-1 overflow-y-auto" aria-live="polite">
           <div className="flex flex-col gap-1">
             {recent.map((c, i) => (
-              <p key={`${c.at}-${i}`} className={`truncate rounded-2xl px-3 py-1 text-xs ${c.by === me ? "self-end bg-slice text-white" : "bg-paper shadow-soft"}`} title={c.text}>
+              <p key={`${c.at}-${i}`} className={`rounded-2xl px-3 py-1 text-xs leading-snug ${c.by === me ? "self-end bg-slice text-white" : "bg-paper shadow-soft"}`}>
                 {c.by !== me && c.by !== "system" && <b>{session.meta.names[c.by]}: </b>}
                 {c.text}
               </p>
             ))}
             {recent.length === 0 && <p className="text-xs text-ink-soft">Talk it through — you'll need each other.</p>}
+            <div ref={chatEnd} />
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CameraCapture, type Captured } from "../../components/CameraCapture";
 import { SlicePhoto } from "../../components/SlicePhoto";
@@ -67,6 +67,10 @@ export default function Onboarding() {
   const [interests, setInterests] = useState<string[]>([]);
   const [quiz, setQuiz] = useState<QuizAnswers>(DEFAULT_QUIZ);
   const [photo, setPhoto] = useState<Captured | null>(null);
+
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo(0, 0);
+  }, [step]);
 
   const ageN = Number(age);
   const underage = age !== "" && ageN < 18;

@@ -227,17 +227,20 @@ export const actions = {
     setState((s) => ({ ...s, games: [...s.games, g] }));
     return g;
   },
-  finishGame(id: string, patch: Partial<GameRecord>) {
+  /** Marks a game finished. Only completed (not quit) games count towards unlocking slices. */
+  finishGame(id: string, patch: Partial<GameRecord>, completed = true) {
     setState((s) => {
       const g = s.games.find((x) => x.id === id);
-      if (!g) return s;
-      const wasDone = !!g.endedAt;
-      const games = s.games.map((x) => (x.id === id ? { ...x, ...patch, endedAt: x.endedAt ?? Date.now() } : x));
-      const matches = wasDone ? s.matches : s.matches.map((m) => (m.id === g.matchId ? { ...m, gamesCompleted: m.gamesCompleted + 1 } : m));
+      if (!g || g.endedAt) return s;
+      const games = s.games.map((x) => (x.id === id ? { ...x, ...patch, endedAt: Date.now() } : x));
+      const matches = completed ? s.matches.map((m) => (m.id === g.matchId ? { ...m, gamesCompleted: m.gamesCompleted + 1 } : m)) : s.matches;
       return { ...s, games, matches };
     });
+  },
+  updateGame(id: string, patch: Partial<GameRecord>) {
+    setState((s) => ({ ...s, games: s.games.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
     const g = getState().games.find((x) => x.id === id);
-    if (g) sync.gameSession(g);
+    if (g?.endedAt && Object.keys(g.ratings).length === 2) sync.gameSession(g);
   },
   addSlice(sl: Omit<Slice, "id">) {
     const slice = { ...sl, id: uid("slice") };

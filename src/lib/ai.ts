@@ -75,10 +75,10 @@ export function explainCompat(body: { me: object; them: object; name: string; sc
 export function guessFollowup(question: string, answer: string, answerer: string, guessedRight: boolean) {
   return call("guessFollowup", { question, answer, answerer, guessedRight }, () => ({
     prompt: pick([
-      `Ask ${answerer} why they picked "${answer.replace(/^\p{Extended_Pictographic}\s*/u, "")}".`,
-      `Ask ${answerer} when that last happened.`,
-      `Ask ${answerer} what that says about their perfect week.`,
-      `Ask ${answerer} if it's always been that way.`,
+      `Why “${answer.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "")}”? What's the story there?`,
+      "When did that last happen?",
+      "What does that say about your perfect week?",
+      "Has it always been that way, or is it new?",
     ], question.length / 40),
   }));
 }

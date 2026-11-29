@@ -79,7 +79,11 @@ export default function MySlice() {
                 {win.state === "upcoming" && <span className="text-xs font-semibold text-ink-soft">opens at a surprise time</span>}
               </div>
               <h2 className="mt-2 text-lg font-extrabold leading-snug">
-                {win.state === "upcoming" ? `Your ${win.slot} slice opens in ~${win.minutesLeft} min` : `Your ${win.slot} slice is open${win.state === "open" ? ` for ${win.minutesLeft} min` : ""}`}
+                {win.state === "upcoming"
+                  ? `Your ${win.slot} slice opens in ~${win.minutesLeft} min`
+                  : win.state === "open"
+                    ? `Your ${win.slot} slice is open for ${win.minutesLeft} min`
+                    : `You missed the ${win.slot} window — post it late`}
               </h2>
               {prompt && win.state !== "upcoming" && <p className="mt-1 text-sm text-ink-soft">{prompt}</p>}
               {win.state === "upcoming" ? (

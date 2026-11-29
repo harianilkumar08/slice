@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useStore, actions } from "./lib/store";
 import { fetchRemoteProfiles } from "./lib/sync";
@@ -66,6 +66,10 @@ function RequireMe({ children }: { children: ReactNode }) {
 export default function App() {
   const loc = useLocation();
   const me = useStore((s) => s.me);
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    mainRef.current?.scrollTo(0, 0);
+  }, [loc.pathname]);
   const showTabs = ["/discover", "/matches", "/play", "/me"].some((p) => loc.pathname.startsWith(p));
 
   useEffect(() => {
@@ -74,7 +78,7 @@ export default function App() {
 
   return (
     <PhoneFrame>
-      <main className="no-scrollbar relative flex-1 overflow-y-auto">
+      <main ref={mainRef} className="no-scrollbar relative flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<Navigate to={me ? "/discover" : "/welcome"} replace />} />
           <Route path="/welcome" element={<Welcome />} />

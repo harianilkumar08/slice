@@ -106,7 +106,13 @@ export function QuizStep({ quiz, onChange, onDone }: { quiz: QuizAnswers; onChan
       <QuizEditor quiz={quiz} onChange={onChange} tab={tab} setTab={setTab} />
       <div className="mt-auto flex gap-2 pt-6">
         {idx < 2 ? (
-          <Button className="w-full" onClick={() => setTab(GROUPS[idx + 1])}>
+          <Button
+            className="w-full"
+            onClick={() => {
+              setTab(GROUPS[idx + 1]);
+              document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
             Next: {GROUP_LABEL[GROUPS[idx + 1]]}
           </Button>
         ) : (

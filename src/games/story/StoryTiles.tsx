@@ -23,7 +23,9 @@ function View({ api, session, isOwner, bot }: GameViewProps<SState, SAction>) {
   const used = tilesUsed(text, g.hands[me]);
   const twist = g.twists[g.twists.length - 1];
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [g.lines.length, g.twists.length]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [g.lines.length, g.twists.length]);
 
   // Owner: twist cards after lines 3 and 6.
   useEffect(() => {

@@ -31,7 +31,7 @@ export const FEATURES = {
   },
   guessFollowup: {
     system: `After a reveal in a guessing game between two new matches, write ONE follow-up question the guesser can ask, to spark a real conversation (curious, specific to the answer, open-ended). ${GUARDRAIL}`,
-    schema: z.object({ prompt: z.string().describe("A question, max 14 words, addressed to the answerer.") }),
+    schema: z.object({ prompt: z.string().describe("A direct question to the answerer in second person, max 14 words, e.g. 'What got you into that?'") }),
     input: z.object({ question: z.string(), answer: z.string(), answerer: z.string(), guessedRight: z.boolean() }),
     user: (i: { question: string; answer: string; answerer: string; guessedRight: boolean }) =>
       `Question: ${i.question}\n${i.answerer} answered: ${i.answer}\nThe guess was ${i.guessedRight ? "right" : "wrong"}.`,

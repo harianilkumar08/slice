@@ -150,7 +150,7 @@ export const otherSideDef: GameDef<OSState, OSAction> = {
       game = { ...levelState(g.level + 1, { ...game, levelsDone: done }), justCompleted: g.level };
       return { game, turn: true };
     }
-    return { game, turn: false };
+    return { game, turn: true };
   },
 };
 
